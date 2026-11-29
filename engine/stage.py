@@ -79,8 +79,8 @@ def char_state(who, anim, t, lines, still=(), tw=None, persp=False):
     if s["flail"] > 0.01:
         # rears up and windmills both front paws
         f = s["flail"]
-        s["af_a"] = lerp(s["af_a"], 130 + math.sin(lt * 13) * 45, f); s["af_e"] = lerp(s["af_e"], 25, f)
-        s["ab_a"] = lerp(s["ab_a"], 130 + math.sin(lt * 13 + 2.2) * 45, f); s["ab_e"] = lerp(s["ab_e"], 25, f)
+        s["af_a"] = lerp(s["af_a"], 96 + math.sin(lt * 13) * 30, f); s["af_e"] = lerp(s["af_e"], 24, f)
+        s["ab_a"] = lerp(s["ab_a"], 102 + math.sin(lt * 13 + 2.2) * 30, f); s["ab_e"] = lerp(s["ab_e"], 24, f)
         s["lift_f"] = max(s["lift_f"], f); s["lift_b"] = max(s["lift_b"], f)
         s["beg"] = max(s["beg"], f * 0.85); s["paw_face"] *= 1 - f
         s["cross"] = 0.0; s["arm_over"] = 0.0
@@ -378,7 +378,7 @@ def title_card(c, t, subtitle="PART 1:  THE TEMPTATION", milo_extra=None, pip_ex
         e = ease_out_back(pk, 2.0)
         ms = dict(CH.DEFAULTS); ms.update(CH.FACES["excited"]); ms.update(CH.ARMS["hands_up"])
         ms.update(x=250, y=H + 290 - e * 150, scale=1.15, face=1, turn=0.5, look_x=0.6, look_y=-0.6, _t=t, tail_amp=0.6, tail_speed=16)
-        ms.update(af_a=150 + math.sin(t * 9) * 14, af_e=20)
+        ms.update(af_a=108 + math.sin(t * 9) * 14, af_e=28)
         if milo_extra: ms.update(milo_extra)
         CH.draw_milo(c, ms)
         ps = dict(CH.DEFAULTS); ps.update(CH.FACES["smug"]); ps.update(CH.ARMS["rest"])

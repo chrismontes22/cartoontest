@@ -43,7 +43,7 @@ def milo_anim():
     # --- l01 "Pip! Do you smell that?"
     l = L["l01"]
     a.to(l, 0.1, "o", bob=26.0); a.to(l + 0.1, 0.2, "i", bob=0.0)
-    a.to(l, 0.28, "back", lift_f=1.0, af_a=145.0, af_e=-12.0)
+    a.to(l, 0.28, "back", lift_f=1.0, af_a=106.0, af_e=24.0)
     ws = word_time("l01", 3)
     a.to(ws - 0.05, 0.2, "io", nose_up=0.45, sniff=1.0, closed_eyes=1.0)
     a.to(ws + 0.5, 0.25, "io", nose_up=0.0, sniff=0.0, closed_eyes=0.0)
@@ -157,7 +157,7 @@ def pip_anim():
     expr(a, w6 - 0.12, 0.2, "smug")
     a.to(w6 - 0.12, 0.25, "io", nose_up=0.15, look_x=1.0)
     a.to(w7 - 0.16, 0.14, "o", arm_over=1.0, paw_face=1.0, paw_fx=4.0, paw_fy=12.0)
-    a.to(w7 + 0.22, 0.2, "io", arm_over=0.0, paw_face=0.0, paw_fy=58.0, af_a=80.0, af_e=85.0)
+    a.to(w7 + 0.22, 0.2, "io", arm_over=0.0, paw_face=0.0, paw_fy=58.0, af_a=72.0, af_e=68.0)
     arms(a, line_end("l02") + 0.05, 0.4, "rest")
     a.to(line_end("l02") + 0.05, 0.4, "io", nose_up=0.0)
     # --- l03 Milo: "...a sock was a sandwich" -> Pip flusters
@@ -647,7 +647,7 @@ def title_card(c, t):
         e = ease_out_back(pk, 2.0)
         ms = dict(CH.DEFAULTS); ms.update(CH.FACES["excited"]); ms.update(CH.ARMS["hands_up"])
         ms.update(x=250, y=H + 290 - e * 150, scale=1.15, face=1, turn=0.5, look_x=0.6, look_y=-0.6, _t=t, tail_amp=0.6, tail_speed=16)
-        ms.update(af_a=150 + math.sin(t * 9) * 14, af_e=20)
+        ms.update(af_a=108 + math.sin(t * 9) * 14, af_e=28)
         CH.draw_milo(c, ms)
         ps = dict(CH.DEFAULTS); ps.update(CH.FACES["smug"]); ps.update(CH.ARMS["rest"])
         ps.update(x=W - 250, y=H + 285 - e * 150, scale=1.15, face=-1, turn=0.5, look_x=0.6, look_y=-0.6, _t=t, sit=1.0)

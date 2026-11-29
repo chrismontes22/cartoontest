@@ -435,20 +435,23 @@ def solve(s, R):
     for name, far in (("front_near", False), ("front_far", True)):
         S0 = vadd(sh, R["far_off_f"]) if far else sh
         gx, gy = gait(math.pi if far else 0.0)
-        px = sh[0] + R["fpaw_dx"] - 7 * up + cr * 34 * (1 - up) + gx + (R["far_off_f"][0] if far else 0.0)
+        px = sh[0] + R["fpaw_dx"] - 7 * up + cr * 44 * (1 - up) + gx + (R["far_off_f"][0] if far else 0.0)
         px += (-10.0 if far else 18.0) * s["cross"]
         wr_pl = (px, -R["wrist_h"] - gy)
         a, e = (s["ab_a"], s["ab_e"]) if far else (s["af_a"], s["af_e"])
         lift = clamp(s["lift_b"] if far else s["lift_f"])
         if leap > 0:
-            a = lerp(a, 100.0 if far else 114.0, leap); e = lerp(e, -16.0, leap); lift = max(lift, leap)
+            a = lerp(a, 78.0 if far else 88.0, leap); e = lerp(e, 18.0, leap); lift = max(lift, leap)
         if spl > 0:
-            a = lerp(a, 54.0 if far else 38.0, spl); e = lerp(e, -6.0, spl); lift = max(lift, spl)
+            a = lerp(a, 42.0 if far else 28.0, spl); e = lerp(e, 18.0, spl); lift = max(lift, spl)
         d1 = dirv(a); d2 = dirv(a + e)
         el_fk = (S0[0] + d1[0] * L1, S0[1] + d1[1] * L1)
         wr_fk = (el_fk[0] + d2[0] * L2, el_fk[1] + d2[1] * L2)
         wr = vlerp(wr_pl, wr_fk, lift)
-        el = vlerp(ik2(S0, wr, L1, L2, -1), el_fk, lift)
+        el_ik = ik2(S0, wr, L1, L2, 1)
+        if el_ik[1] > -r_el:
+            el_ik = (el_ik[0], -r_el)
+        el = vlerp(el_ik, el_fk, lift)
         pf = 0.0 if far else clamp(s["paw_face"])
         if pf > 0:
             loc = rot((tx * 1.3 + s["paw_fx"], s["paw_fy"]), head_rot)
@@ -463,10 +466,12 @@ def solve(s, R):
             wr = vlerp(wr, tgt, pf)
             el = vlerp(el, ik2(S0, wr, L1, L2, 1), pf)
         la = math.degrees(math.atan2(wr[1] - el[1], wr[0] - el[0]))
-        pang = la - 90.0
+        free = max(lift, pf)
+        pang_pl = clamp(gy / max(step_h, 1.0), 0.0, 1.0) * 18.0
+        pang = lerp(pang_pl, la - 90.0, free)
         pc = vadd(wr, rot((6.0, 2.0), pang))
         legs[name] = dict(chain=[(S0, r_sh), (el, r_el), (wr, r_wr)], paw=(pc[0], pc[1], R["paw"][0], R["paw"][1], pang),
-                          root=(S0, r_sh), point=False, dir=la, free=max(lift, pf))
+                          root=(S0, r_sh), point=False, dir=la, free=free)
     # ---- hind legs
     T1, T2 = R["hl"]; r_hip, r_st, r_hk = R["hr"]
     hl = max(leap, spl)
@@ -478,12 +483,14 @@ def solve(s, R):
         pc_pl = (px, -R["paw"][1] - gy)
         hk_pl = (px + lerp(-6.0, -30.0, up) - 8 * cr, -lerp(R["hock_h"], 10.0, max(up, cr * 0.8)) - gy)
         # mid-air poses: legs stretched back (leap) or stiff and splayed (splay)
-        a1 = lerp(-62.0, -34.0, spl / (hl + 1e-6)) if hl > 0 else 0.0
-        e1 = lerp(-36.0, 4.0, spl / (hl + 1e-6)) if hl > 0 else 0.0
+        s_u = spl / (hl + 1e-6) if hl > 0 else 0.0
+        a1 = lerp(-46.0, -14.0, s_u) if hl > 0 else 0.0
+        e1 = lerp(-24.0, -30.0, s_u) if hl > 0 else 0.0
         if far: a1 += 12
+        hock_ang = lerp(14.0, 28.0, s_u)
         st_fk = vadd(H0, tuple(v * T1 for v in dirv(a1)))
         hk_fk = vadd(st_fk, tuple(v * T2 for v in dirv(a1 + e1)))
-        pc_fk = vadd(hk_fk, tuple(v * 16 for v in dirv(a1 + e1 - 20)))
+        pc_fk = vadd(hk_fk, tuple(v * 16 for v in dirv(a1 + e1 + hock_ang)))
         hk = vlerp(hk_pl, hk_fk, hl); pc = vlerp(pc_pl, pc_fk, hl)
         st = vlerp(ik2(H0, hk, T1, T2, -1), st_fk, hl)
         pang = lerp(0.0, math.degrees(math.atan2(pc[1] - hk[1], pc[0] - hk[0])) - 90.0, hl)
@@ -533,20 +540,92 @@ def draw_leg_back(c, P, leg, fur, paw, ol, ow):
 
 
 def draw_leg_front(c, P, leg, body, fur, paw, shade_c, ol, ow):
-    """Near front leg lifted in front of the torso (when planted it is part of the torso silhouette). It fades in
-    as the paw lifts; its contour stops short of the shoulder so it still grows out of the chest."""
-    free = smooth(clamp(leg.get("free", 0.0) * 1.6))
-    if free <= 0.01: return
+    """Near front leg drawn on the camera side with a crisp open-shoulder ink taper."""
     p = leg_path(leg)
-    (rx, ry), rr = leg["root"]
-    c.saveLayerAlpha(None, int(255 * free))
-    c.drawPath(p, P.fill(fur)); sock(c, P, p, leg, paw)
+    ch = leg["chain"]
+    (rx, ry), r_sh = ch[0]
+    el, r_el = ch[1]
+    wr, r_wr = ch[2]
+    pcx, pcy, prx, pry, pang = leg["paw"]
+    dx, dy = el[0] - rx, el[1] - ry
+    d = math.hypot(dx, dy)
+    ux, uy = (dx / d, dy / d) if d > 1e-3 else (0.0, 1.0)
+    nx, ny = -uy, ux
+    base = math.atan2(uy, ux)
+    degenerate = d <= abs(r_sh - r_el) + 0.05
+    a = math.acos(clamp((r_sh - r_el) / max(d, abs(r_sh - r_el) + 0.05), -1.0, 1.0))
+
+    # Trim the back cap of the shoulder circle so it blends cleanly into the torso without covering collar/marks.
+    back_cap = poly([
+        (rx - ux * (r_sh + 2.0) + nx * (r_sh + 2.0), ry - uy * (r_sh + 2.0) + ny * (r_sh + 2.0)),
+        (rx - ux * (0.15 * r_sh) + nx * (r_sh + 2.0), ry - uy * (0.15 * r_sh) + ny * (r_sh + 2.0)),
+        (rx - ux * (0.15 * r_sh) - nx * (r_sh + 2.0), ry - uy * (0.15 * r_sh) - ny * (r_sh + 2.0)),
+        (rx - ux * (r_sh + 2.0) - nx * (r_sh + 2.0), ry - uy * (r_sh + 2.0) - ny * (r_sh + 2.0)),
+    ])
+    c.save()
+    c.clipPath(back_cap, skia.ClipOp.kDifference, True)
+    c.drawPath(p, P.fill(fur))
     c.save(); c.clipPath(body, skia.ClipOp.kDifference, True); shade(c, P, p, shade_c, 8, -6, 0.5); c.restore()
-    c.save(); c.clipPath(body, doAntiAlias=True); c.clipPath(circle(rx, ry, rr * 1.5), skia.ClipOp.kDifference, True)
-    c.drawPath(p, P.stroke(ol, ow * 0.85)); c.restore()
-    c.save(); c.clipPath(body, skia.ClipOp.kDifference, True); c.drawPath(p, P.stroke(ol, ow)); c.restore()
-    toes(c, P, leg, ol)
+    sock(c, P, p, leg, paw)
     c.restore()
+
+    pad = ow + 2.0
+    tapers = []
+    if degenerate:
+        cap_mask = circle(rx, ry, r_sh + pad)
+    else:
+        side_pts = {}
+        for sgn in (1, -1):
+            ang = base + sgn * a
+            enx, eny = math.cos(ang), math.sin(ang)
+            ax, ay = rx + enx * r_sh, ry + eny * r_sh
+            bx, by = el[0] + enx * r_el, el[1] + eny * r_el
+            seg_len = math.hypot(bx - ax, by - ay)
+            t_full = min(seg_len * 0.65, r_sh * 0.80)
+            u_t = t_full / max(seg_len, 1e-4)
+            q1 = vlerp((ax, ay), (bx, by), u_t)
+            usx, usy = ((bx - ax) / seg_len, (by - ay) / seg_len) if seg_len > 1e-4 else (ux, uy)
+            q1_ext = vlerp((ax, ay), (bx, by), min(1.0, (t_full + 1.5) / max(seg_len, 1e-4)))
+            side_pts[sgn] = (q1[0] + enx * pad - usx * 1.0, q1[1] + eny * pad - usy * 1.0)
+            if t_full > 1.0:
+                hw = ow * 0.5
+                ctrl_hw = 0.65 * hw
+                mid = vlerp((ax, ay), q1, 0.55)
+                tp = skia.Path()
+                tp.moveTo(q1_ext[0] + enx * hw, q1_ext[1] + eny * hw)
+                tp.quadTo(mid[0] + enx * ctrl_hw, mid[1] + eny * ctrl_hw, ax, ay)
+                tp.quadTo(mid[0] - enx * ctrl_hw, mid[1] - eny * ctrl_hw, q1_ext[0] - enx * hw, q1_ext[1] - eny * hw)
+                tp.close()
+                tapers.append(tp)
+        cap_mask = poly([
+            (rx - ux * (r_sh + pad) + nx * (r_sh + pad), ry - uy * (r_sh + pad) + ny * (r_sh + pad)),
+            side_pts[1],
+            side_pts[-1],
+            (rx - ux * (r_sh + pad) - nx * (r_sh + pad), ry - uy * (r_sh + pad) - ny * (r_sh + pad)),
+        ])
+
+    # Crisp full-opacity outline outside the body, and inside the body outside the shoulder opening.
+    c.save(); c.clipPath(body, skia.ClipOp.kDifference, True)
+    c.drawPath(p, P.stroke(ol, ow))
+    c.restore()
+
+    c.save(); c.clipPath(body, doAntiAlias=True)
+    c.clipPath(cap_mask, skia.ClipOp.kDifference, True)
+    c.drawPath(p, P.stroke(ol, ow))
+    c.restore()
+
+    if tapers:
+        forearm_inner = union([
+            capsule(el, r_el * 0.85, wr, r_wr * 0.85),
+            rot_oval(pcx, pcy, prx * 0.85, pry * 0.85, pang),
+        ])
+        c.save(); c.clipPath(body, doAntiAlias=True)
+        c.clipPath(forearm_inner, skia.ClipOp.kDifference, True)
+        for tp in tapers:
+            c.drawPath(tp, P.fill(ol))
+        c.restore()
+
+    toes(c, P, leg, ol)
 
 
 def ground_shadow(c, s, rig, R):
@@ -604,31 +683,27 @@ def draw_quadruped(c, s, R, M, head_fn, tail_fn, marks_fn, neck_fn=None):
     hn = leg_path(L["hind_near"])
     nb = rig["B"](R["neck_base"])
     fn = leg_path(L["front_near"])
-    parts = [body, hn, fn, capsule(nb, R["neck_r"], vadd(rig["head"], (0, 10)), R["neck_r"] * 0.9)]
-    # sitting: fill the slit between the tucked hind paw and the planted front leg so the outline flows
-    fold = L["hind_near"]["haunch"][2] * (1 - L["front_near"].get("free", 0.0))
-    if fold > 0.2:
-        hpx, hpy = L["hind_near"]["paw"][:2]; fpx, fpy = L["front_near"]["paw"][:2]
-        if abs(fpx - hpx) < 60:
-            parts.append(capsule((hpx, hpy - 3), R["paw"][1] * fold, (fpx - 4, fpy - 6), R["paw"][1] * 0.9 * fold))
-    torso = fill_holes(union(parts))
+    neck_cap = capsule(nb, R["neck_r"], vadd(rig["head"], (0, 10)), R["neck_r"] * 0.9)
+    torso = fill_holes(union([body, hn, neck_cap]))
     c.drawPath(torso, P.fill(M["fur"]))
     shade(c, P, torso, M["shade_c"], 11, -9, 0.7)
     marks_fn(c, P, s, rig, M, body)
     sock(c, P, hn, L["hind_near"], M["paw"])
-    c.save(); c.clipPath(body, skia.ClipOp.kDifference, True); sock(c, P, fn, L["front_near"], M["paw"]); c.restore()
+    c.save(); c.clipPath(fn, skia.ClipOp.kDifference, True)
     c.drawPath(torso, P.stroke(ol, ow))
-    toes(c, P, L["front_near"], ol)
+    c.restore()
     thigh_line(c, P, L["hind_near"], body, rig["pitch"], ol)
     toes(c, P, L["hind_near"], ol)
-    if neck_fn: neck_fn(c, P, s, rig, M, body)
-    over = s["arm_over"] >= 0.5 or s["paw_face"] > 0.5
-    if not over:
+    over_head = L["front_near"].get("free", 0.0) > 0.25 or s["paw_face"] > 0.01 or s["arm_over"] > 0.01
+    if not over_head:
         draw_leg_front(c, P, L["front_near"], body, M["fur"], M["paw"], M["shade_c"], ol, ow)
+    if neck_fn:
+        neck_core = fill_holes(union([body, neck_cap]))
+        neck_fn(c, P, s, rig, M, neck_core)
     c.save(); c.translate(*rig["head"]); c.rotate(rig["head_rot"])
     head_fn(c, P, s, rig, M)
     c.restore()
-    if over:
+    if over_head:
         draw_leg_front(c, P, L["front_near"], body, M["fur"], M["paw"], M["shade_c"], ol, ow)
     c.restore()
     if s["shock"] > 0.01:
@@ -676,7 +751,7 @@ MILO = dict(fur="#f3d3a0", light="#fff2dc", shade_c="#d9a86e", brown="#a86b43", 
 
 MILO_R = dict(
     hip=(-98.0, -80.0), sit_hip=(-60.0, -38.0), beg_hip=(-22.0, -34.0),
-    sit_pitch=-30.0, beg_pitch=-74.0, crouch_dy=38.0,
+    sit_pitch=-30.0, beg_pitch=-74.0, crouch_dy=32.0,
     spine=(88.0, -4.0), neck=(100.0, -40.0), rump=(-30.0, -26.0), head_off=(-2.0, -86.0), neck_base=(92.0, -24.0), neck_r=36.0,
     body=[(-40, -8), (-32, -36), (-6, -48), (40, -48), (84, -50), (112, -36), (124, -6), (114, 24), (86, 36),
           (46, 32), (8, 34), (-24, 28), (-38, 14)],
@@ -702,35 +777,66 @@ def milo_tail(c, P, s, rig, M):
 def milo_marks(c, P, s, rig, M, body):
     B = rig["B"]; pitch = rig["pitch"]
     c.save(); c.clipPath(body, doAntiAlias=True)
-    cx, cy = B((98, 14)); c.drawPath(rot_oval(cx, cy, 30, 30, pitch), P.fill(M["light"]))
+    cx, cy = B((110, 12)); c.drawPath(rot_oval(cx, cy, 22, 28, pitch), P.fill(M["light"]))
     cx, cy = B((14, -44)); c.drawPath(rot_oval(cx, cy, 46, 22, pitch - 4), P.fill(M["brown"]))
     shade(c, P, rot_oval(cx, cy, 46, 22, pitch - 4), M["brown_d"], 8, -8, 0.6)
     c.restore()
 
 
-def milo_collar(c, P, s, rig, M, body):
-    hx, hy = rig["head"]; tx = rig["tx"]
-    band = oval(hx + tx * 0.3 - 4, hy + 82, 58, 17)
-    c.save(); c.clipPath(body, doAntiAlias=True)
-    c.drawPath(band, P.stroke(M["ol"], 17)); c.drawPath(band, P.stroke(M["collar"], 11))
+def milo_collar(c, P, s, rig, M, neck_core):
+    """Curved collar band fitted snugly edge-to-edge around Milo's neck + dangling gold tag."""
+    nb = rig["B"](MILO_R["neck_base"])
+    nt = vadd(rig["head"], (0, 10))
+    c0 = vlerp(nb, nt, 0.20)
+    neck_deg = math.degrees(math.atan2(nt[1] - nb[1], nt[0] - nb[0])) + 90.0
+    up = max(clamp(s["sit"]), clamp(s["beg"]))
+    ang = neck_deg + 10.0 * (1.0 - up)
+    r_neck = lerp(MILO_R["neck_r"], MILO_R["neck_r"] * 0.9, 0.20)
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+
+    x_front = r_neck
+    for d in range(int(r_neck), int(r_neck) + 19):
+        if neck_core.contains(c0[0] + ca * d, c0[1] + sa * d) or neck_core.contains(c0[0] + ca * d - sa * 4, c0[1] + sa * d + ca * 4):
+            x_front = float(d)
+    x_right = x_front + 3.5
+
+    x_back = r_neck
+    if not neck_core.contains(c0[0] - ca * (r_neck + 22), c0[1] - sa * (r_neck + 22)):
+        for d in range(int(r_neck), int(r_neck) + 13):
+            if neck_core.contains(c0[0] - ca * d, c0[1] - sa * d):
+                x_back = float(d)
+    x_left = -(x_back + 3.5)
+
+    xm = 0.5 * (x_left + x_right)
+    half_h, sag, cap = 6.5, 11.0, 4.0
+    ribbon = skia.Path()
+    ribbon.moveTo(x_left, -half_h)
+    ribbon.quadTo(xm, -half_h + sag, x_right, -half_h)
+    ribbon.cubicTo(x_right + cap, -half_h * 0.5, x_right + cap, half_h * 0.5, x_right, half_h)
+    ribbon.quadTo(xm, half_h + sag, x_left, half_h)
+    ribbon.cubicTo(x_left - cap, half_h * 0.5, x_left - cap, -half_h * 0.5, x_left, -half_h)
+    ribbon.close()
+
+    c.save(); c.translate(*c0); c.rotate(ang)
+    c.drawPath(ribbon, P.fill(M["collar"]))
+    shade(c, P, ribbon, "#a82d26", 0, -5, 0.55)
+    c.drawPath(ribbon, P.stroke(M["ol"], 4.5))
     c.restore()
 
-
-def milo_tag(c, P, s, rig, M):
-    """Collar tag (drawn after the head so it dangles over the chest)."""
-    hx, hy = rig["head"]; tx = rig["tx"]
-    # tag position in head space (undo the head rotation for the bits we draw in it)
-    ang = -rig["head_rot"]
-    x, y = rot((tx * 0.6 + 8, 98), ang)
-    P.draw(c, circle(x, y, 8.5), M["tag"], M["ol"], 3.5)
-    c.drawCircle(x - 3, y - 3, 2.4, P.fill("#fff6c9"))
+    u = clamp(0.55 + s["turn"] * 0.45, 0.25, 0.82)
+    bx = (1 - u) ** 2 * x_left + 2 * u * (1 - u) * xm + u * u * x_right
+    by = half_h + 2 * u * (1 - u) * sag
+    ax, ay = vadd(c0, rot((bx, by), ang))
+    c.drawCircle(ax, ay + 1.5, 3.0, P.stroke(M["ol"], 2.5))
+    tx, ty = ax, ay + 8.5
+    P.draw(c, circle(tx, ty, 8.5), M["tag"], M["ol"], 3.5)
+    c.drawCircle(tx - 2.5, ty - 2.5, 2.4, P.fill("#fff6c9"))
 
 
 def draw_milo_head(c, P, s, rig, M):
     t = s["_t"]; ol = M["ol"]; ow = 5; tx = rig["tx"]; sniff = s["sniff"]
     ear_sw = s["ear_swing"] + math.sin(t * 3) * 2
     perk = s["ear_perk"]
-    milo_tag(c, P, s, rig, M)
     head = blob(ellipse_pts(0, 0, 92, 80, 20, lambda a: 1.0 + 0.07 * max(0.0, math.sin(a)) ** 3 * abs(math.cos(a)) ** 0.5))
     c.drawPath(head, P.fill(M["fur"]))
     shade(c, P, head, M["shade_c"], 12 + tx * 0.3, -12, 0.65)
@@ -806,7 +912,7 @@ PIP = dict(fur="#aab6cc", light="#fbf7f2", shade_c="#8794ad", stripe="#6f7c96", 
 
 PIP_R = dict(
     hip=(-94.0, -82.0), sit_hip=(-56.0, -36.0), beg_hip=(-20.0, -34.0),
-    sit_pitch=-37.0, beg_pitch=-76.0, crouch_dy=40.0,
+    sit_pitch=-37.0, beg_pitch=-76.0, crouch_dy=34.0,
     spine=(84.0, -4.0), neck=(94.0, -34.0), rump=(-28.0, -20.0), head_off=(0.0, -77.0), neck_base=(88.0, -20.0), neck_r=33.0,
     body=[(-36, -6), (-28, -30), (-4, -40), (40, -40), (80, -42), (104, -30), (112, -4), (102, 20), (78, 28),
           (40, 24), (6, 26), (-22, 22), (-34, 10)],
@@ -854,7 +960,7 @@ def pip_marks(c, P, s, rig, M, body):
     c.save(); c.clipPath(body, doAntiAlias=True)
     for bx in (-4, 20, 44):
         c.drawPath(curve([B((bx, -46)), B((bx + 5, -30)), B((bx - 1, -16))]), P.stroke(M["stripe"], 7))
-    cx, cy = B((100, 6)); c.drawPath(rot_oval(cx, cy, 24, 30, pitch), P.fill(M["light"]))
+    cx, cy = B((106, 6)); c.drawPath(rot_oval(cx, cy, 19, 28, pitch), P.fill(M["light"]))
     c.restore()
 
 
@@ -933,28 +1039,28 @@ def _legs(**kw):
 
 ARMS = {
     "rest":      _legs(),
-    "point_up":  _legs(lift_f=1, af_a=150, af_e=-12, paw_f="point"),
-    "point_fwd": _legs(lift_f=1, af_a=100, af_e=-6, paw_f="point"),
-    "finger_up": _legs(lift_f=1, af_a=125, af_e=45, paw_f="point"),
+    "point_up":  _legs(lift_f=1, af_a=108, af_e=22, paw_f="point"),
+    "point_fwd": _legs(lift_f=1, af_a=86, af_e=12, paw_f="point"),
+    "finger_up": _legs(lift_f=1, af_a=92, af_e=48, paw_f="point"),
     "lick":      _legs(lift_f=1, af_a=150, af_e=30, paw_face=1, paw_fx=10, paw_fy=58, arm_over=1),
-    "sommelier": _legs(lift_f=1, af_a=80, af_e=85),
+    "sommelier": _legs(lift_f=1, af_a=72, af_e=68),
     "present":   _legs(lift_f=1, af_a=85, af_e=25),
-    "clasp":     _legs(beg=1, lift_f=1, lift_b=1, af_a=55, af_e=110, ab_a=65, ab_e=105),
-    "pinch":     _legs(lift_f=1, af_a=95, af_e=70, paw_f="point"),
-    "shrug":     _legs(beg=0.8, lift_f=1, lift_b=1, af_a=115, af_e=35, ab_a=128, ab_e=35),
-    "wave_off":  _legs(lift_f=1, af_a=100, af_e=60),
+    "clasp":     _legs(beg=1, lift_f=1, lift_b=1, af_a=62, af_e=90, ab_a=68, ab_e=86),
+    "pinch":     _legs(lift_f=1, af_a=78, af_e=58, paw_f="point"),
+    "shrug":     _legs(beg=0.8, lift_f=1, lift_b=1, af_a=90, af_e=36, ab_a=98, ab_e=32),
+    "wave_off":  _legs(lift_f=1, af_a=82, af_e=44),
     "cross":     _legs(cross=1),
     "tiptoe":    _legs(),
     "hide":      _legs(),
-    "hands_up":  _legs(beg=1, lift_f=1, lift_b=1, af_a=160, af_e=10, ab_a=150, ab_e=10),
-    "push":      _legs(beg=1, lift_f=1, lift_b=1, af_a=95, af_e=-8, ab_a=88, ab_e=-8),
+    "hands_up":  _legs(beg=1, lift_f=1, lift_b=1, af_a=108, af_e=30, ab_a=116, ab_e=26),
+    "push":      _legs(beg=1, lift_f=1, lift_b=1, af_a=80, af_e=18, ab_a=74, ab_e=18),
     "run":       _legs(),
-    "reach_up":  _legs(lift_f=1, af_a=160, af_e=-6, arm_over=1),
-    "waiter":    _legs(beg=1, lift_f=1, af_a=150, af_e=40),
+    "reach_up":  _legs(lift_f=1, af_a=112, af_e=22, arm_over=1),
+    "waiter":    _legs(beg=1, lift_f=1, lift_b=1, af_a=80, af_e=36, ab_a=35, ab_e=25),
     "shush":     _legs(lift_f=1, af_a=150, af_e=30, paw_face=1, paw_fx=6, paw_fy=52, paw_f="point", arm_over=1),
     "glasses":   _legs(lift_f=1, af_a=160, af_e=30, paw_face=1, paw_fx=0, paw_fy=-4, paw_f="point", arm_over=1),
-    "spy":       _legs(lift_f=1, af_a=95, af_e=-4, paw_f="point"),
-    "thumb":     _legs(lift_f=1, af_a=75, af_e=95, paw_f="point"),
+    "spy":       _legs(lift_f=1, af_a=84, af_e=14, paw_f="point"),
+    "thumb":     _legs(lift_f=1, af_a=74, af_e=66, paw_f="point"),
     "slump":     _legs(),
     "chin":      _legs(lift_f=1, af_a=120, af_e=60, paw_face=1, paw_fx=0, paw_fy=70),
     "nose_tap":  _legs(lift_f=1, af_a=150, af_e=20, paw_face=1, paw_fx=6, paw_fy=14, paw_f="point", arm_over=1),

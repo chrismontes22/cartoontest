@@ -25,7 +25,7 @@ PIP_LAND = (872.0, 925.0)
 MILO_LEAP0 = (470.0, 915.0)
 MILO_LAND = (1296.0, 948.0)
 PLANT_X2 = 1440.0
-HOLD_OFF = (95.0, -10.0)             # plate centre relative to Pip's paw (local units)
+HOLD_OFF = (84.0, -28.0)             # plate centre relative to Pip's paw (local units)
 
 def chair_sc(y): return 0.95 * K.persp(y)
 def seat_h(y): return K.CHAIR_SEAT * chair_sc(y)
@@ -66,7 +66,7 @@ def milo_anim():
     a.to(si, 0.7, "o", x=420.0)                                   # spy skid, paw raised like a finger-gun
     a.to(si + 0.62, 0.2, "back", lean=0.0, crouch=0.15)
     a.to(si + 0.78, 0.16, "io", face=-1.0)
-    a.to(si + 0.8, 0.25, "back", af_a=100.0, af_e=-4.0)
+    a.to(si + 0.8, 0.25, "back", af_a=86.0, af_e=14.0)
     # turn to Pip, trot a step back
     f = T["face"]
     a.to(f, 0.16, "io", face=1.0); arms(a, f, 0.35, "rest"); a.to(f, 0.35, "io", crouch=0.0)
@@ -189,7 +189,7 @@ def pip_anim():
     a.to(si, 0.72, "o", x=800.0)
     a.to(si + 0.64, 0.2, "back", lean=0.0, crouch=0.15)
     a.to(si + 0.8, 0.16, "io", face=1.0)
-    a.to(si + 0.82, 0.25, "back", af_a=100.0, af_e=-4.0)
+    a.to(si + 0.82, 0.25, "back", af_a=86.0, af_e=14.0)
     f = T["face"]
     a.to(f + 0.05, 0.16, "io", face=-1.0); arms(a, f, 0.35, "rest"); a.to(f, 0.35, "io", crouch=0.0)
     a.to(f + 0.1, 0.45, "io", x=740.0)
@@ -248,7 +248,7 @@ def pip_anim():
     expr(a, p5 - 0.05, 0.15, "angry"); a.to(p5 - 0.05, 0.15, "io", look_x=-0.9, turn=0.0)
     a.to(word_time("p05", 1) - 0.1, 0.2, "io", lean=-6.0, look_x=0.6, turn=0.35)
     b = T["bump"]
-    a.to(b, 0.08, "o", lean=20.0, flail=0.0, beg=0.6, lift_f=1.0, lift_b=1.0, af_a=125.0, af_e=10.0, ab_a=135.0, ab_e=10.0)
+    a.to(b, 0.08, "o", lean=20.0, flail=0.0, beg=0.6, lift_f=1.0, lift_b=1.0, af_a=98.0, af_e=22.0, ab_a=106.0, ab_e=20.0)
     a.to(b + 0.1, 0.5, "el", lean=0.0)
     a.to(b + 0.45, 0.35, "io", beg=0.0, lift_f=0.0, lift_b=0.0, af_a=10.0, af_e=0.0, ab_a=10.0, ab_e=0.0)
     expr(a, b, 0.1, "shock"); a.to(b, 0.1, "o", mouth_o=0.6)
@@ -260,7 +260,7 @@ def pip_anim():
     a.to(tip, 0.25, "o", tremble=0.0, sweat=0.0, mouth_o=0.0, sit=0.0, leap=1.0, lean=0.0,
          look_x=1.0, look_y=0.2, brow_ang=0.8, brow_y=0.0, lid=0.15, smile=-0.3, pupil=0.9, eye_size=1.1)
     cp = T["catchP"]
-    a.to(cp + 0.1, 1.3, "io", leap=0.0, lift_f=1.0, af_a=96.0, af_e=-8.0, lean=0.0)   # balances the plate like a waiter
+    a.to(cp + 0.1, 1.3, "io", leap=0.0, lift_f=1.0, af_a=78.0, af_e=24.0, lean=0.0)   # balances the plate like a waiter
     lp = T["landP"]
     a.to(lp - 0.05, 0.1, "o", squash=0.86)
     a.to(lp + 0.05, 0.35, "back", squash=1.0)
