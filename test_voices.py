@@ -88,14 +88,18 @@ ALL_VOICES = {
 # Curated candidate voices per character for quick auditioning
 CHARACTER_VOICES = {
     "milo": ["Puck", "Fenrir", "Achird", "Zubenelgenubi", "Sadachbia"],
-    "pip": ["Leda", "Zephyr", "Aoede", "Autonoe", "Laomedeia"],
+    "pip": ["Leda", "Zephyr", "Aoede", "Despina", "Erinome"],
     "grandma": ["Gacrux", "Sulafat", "Kore", "Vindemiatrix", "Achernar"],
 }
 
 # Default acting/delivery directions passed to Gemini TTS
 CHARACTER_STYLES = {
     "milo": "energetic, goofy cartoon puppy, expressive and playful",
-    "pip": "dry, witty, slightly sassy cartoon kitten",
+    "pip": (
+        "Charming, playful cartoon cat with a light, gentle British accent. "
+        "Youthful, bright, and warm with just a touch of regal poise and dry wit—"
+        "spirited and relatable, not overly posh, slow, or stiff. Lively, natural comedic timing."
+    ),
     "grandma": "warm but stern cartoon grandmother with sharp comedic timing",
 }
 
