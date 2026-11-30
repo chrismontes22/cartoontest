@@ -232,7 +232,7 @@ def main():
         elif nm == "boop": mx.sfx.add(sfx_pop(1.4), t, 0.4, pan)
     # footsteps for walks/runs (from the animation)
     import scene
-    for who, anim, k in (("milo", scene.MILO_A, 0.052), ("pip", scene.PIP_A, 0.052)):
+    for who, anim, k in (("milo", scene.MILO_A, 0.052), ("phoebe", scene.PHOEBE_A, 0.052)):
         prev = None
         for i in range(int(T["kitchen"] * 120), int(T["tip"] * 120)):
             t = i / 120
@@ -240,7 +240,7 @@ def main():
             ph = anim.get("x", t) * k
             cur = math.floor((ph - math.pi / 2) / math.pi)
             if prev is not None and cur != prev:
-                mx.sfx.add(sfx_step(1), t, 0.16, -0.3 if who == "pip" else 0.0)
+                mx.sfx.add(sfx_step(1), t, 0.16, -0.3 if who == "phoebe" else 0.0)
             prev = cur
     # music
     title_music(mx)

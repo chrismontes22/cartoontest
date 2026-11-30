@@ -14,18 +14,18 @@ from timeline import build
 T = build()
 S.PLATE_SHADOW = False
 MILO_LINES = ["p02", "p04", "p06", "p07", "p08", "p10", "p11"]
-PIP_LINES = ["p01", "p03", "p05", "p09"]
+PHOEBE_LINES = ["p01", "p03", "p05", "p09"]
 TW = S.TimeWarp([(T["slow0"], T["slow1"], 0.22, 0.3)], t_end=T["end"] + 2)
 
 CH_X0, CH_Y0 = 250.0, 905.0          # chair start
 CH_X1, CH_Y1 = 785.0, 838.0          # chair at the table
 PLATE_EDGE = (905.0, 582.0)          # front-left edge of the tabletop
 GLASS_FLOOR = (590.0, 962.0)
-PIP_LAND = (872.0, 925.0)
+PHOEBE_LAND = (872.0, 925.0)
 MILO_LEAP0 = (470.0, 915.0)
 MILO_LAND = (1296.0, 948.0)
 PLANT_X2 = 1440.0
-HOLD_OFF = (84.0, -28.0)             # plate centre relative to Pip's paw (local units)
+HOLD_OFF = (84.0, -28.0)             # plate centre relative to Phoebe's paw (local units)
 
 def chair_sc(y): return 0.95 * K.persp(y)
 def seat_h(y): return K.CHAIR_SEAT * chair_sc(y)
@@ -53,9 +53,9 @@ def chair_state(t):
 
 # =================================================================== Milo
 PUSH_DX = 130.0                      # Milo's head sits this far behind the chair while he pushes it
-PIP_SEAT_DX = 34.0                   # Pip's head is this far ahead of the seat centre when sitting on it (local units)
-PIP_WALK_X = 372.0                   # where Pip stops before hopping onto the chair
-PIP_SEAT_X = CH_X0 - PIP_SEAT_DX * chair_sc(CH_Y0)
+PHOEBE_SEAT_DX = 34.0                   # Phoebe's head is this far ahead of the seat centre when sitting on it (local units)
+PHOEBE_WALK_X = 372.0                   # where Phoebe stops before hopping onto the chair
+PHOEBE_SEAT_X = CH_X0 - PHOEBE_SEAT_DX * chair_sc(CH_Y0)
 
 def milo_anim():
     a = Anim(**CH.DEFAULTS)
@@ -67,7 +67,7 @@ def milo_anim():
     a.to(si + 0.62, 0.2, "back", lean=0.0, crouch=0.15)
     a.to(si + 0.78, 0.16, "io", face=-1.0)
     a.to(si + 0.8, 0.25, "back", af_a=86.0, af_e=14.0)
-    # turn to Pip, trot a step back
+    # turn to Phoebe, trot a step back
     f = T["face"]
     a.to(f, 0.16, "io", face=1.0); arms(a, f, 0.35, "rest"); a.to(f, 0.35, "io", crouch=0.0)
     a.to(f + 0.05, 0.45, "io", x=470.0)
@@ -100,7 +100,7 @@ def milo_anim():
     arms(a, p4 + 0.05, 0.3, "glasses")
     a.to(p4 + 0.3, 0.25, "o", glasses_dy=0.0, glasses_rot=0.0, eye_size=1.0, pupil=1.0)
     arms(a, line_end("p04") + 0.1, 0.35, "rest"); a.to(line_end("p04") + 0.1, 0.35, "io", head_tilt=0.0)
-    # watches Pip walk to the chair and climb
+    # watches Phoebe walk to the chair and climb
     a.to(T["walk"] + 0.2, 0.4, "io", look_x=-0.8, turn=0.2)
     # idea! scurries behind the chair
     mg = T["milo_go"]
@@ -180,7 +180,7 @@ def milo_anim():
     return a
 
 
-def pip_anim():
+def phoebe_anim():
     a = Anim(**CH.DEFAULTS)
     a.defaults.update(CH.FACES["scheming"]); a.defaults.update(CH.ARMS["spy"])
     a.defaults.update(x=1520.0, y=925.0, scale=0.95, face=-1.0, turn=0.35, napkin=1.0, crouch=0.45, lean=-6.0,
@@ -223,14 +223,14 @@ def pip_anim():
     arms(a, wk - 0.1, 0.25, "rest"); expr(a, wk - 0.05, 0.25, "scheming")
     a.to(wk - 0.2, 0.2, "io", sit=0.0)
     a.to(wk - 0.05, 0.16, "io", face=-1.0)
-    a.to(wk, T["climb"] - wk - 0.1, "io", x=PIP_WALK_X, y=918.0, walk_amt=1.0)
+    a.to(wk, T["climb"] - wk - 0.1, "io", x=PHOEBE_WALK_X, y=918.0, walk_amt=1.0)
     a.to(T["climb"] - 0.25, 0.15, "io", walk_amt=0.0)
     # hops up onto the chair and sits on the cushion
     cl = T["climb"]; oc = T["on_chair"]
     a.to(cl - 0.05, 0.18, "o", squash=0.82, crouch=0.35)
     a.to(cl + 0.12, 0.12, "o", squash=1.1, crouch=0.0, leap=0.8)
     hop_top = seat_h(CH_Y0) + 70
-    a.to(cl + 0.12, 0.33, "o", bob=hop_top, x=PIP_SEAT_X)
+    a.to(cl + 0.12, 0.33, "o", bob=hop_top, x=PHOEBE_SEAT_X)
     a.to(cl + 0.45, oc - cl - 0.45, "i", bob=seat_h(CH_Y0), y=CH_Y0 + 1)
     a.to(oc - 0.15, 0.15, "io", leap=0.0)
     a.set(oc, on_chair=1.0, bob=0.0)
@@ -254,7 +254,7 @@ def pip_anim():
     expr(a, b, 0.1, "shock"); a.to(b, 0.1, "o", mouth_o=0.6)
     a.to(T["slide"], 0.3, "io", look_x=0.9, look_y=0.1)
     a.to(T["teeter"], 0.3, "io", tremble=0.5, sweat=1.0)
-    # the dive (path handled procedurally in pip_state)
+    # the dive (path handled procedurally in phoebe_state)
     tip = T["tip"]
     a.set(T["leapP"], on_chair=0.0)
     a.to(tip, 0.25, "o", tremble=0.0, sweat=0.0, mouth_o=0.0, sit=0.0, leap=1.0, lean=0.0,
@@ -286,7 +286,7 @@ def pip_anim():
 
 
 MILO_A = milo_anim()
-PIP_A = pip_anim()
+PHOEBE_A = phoebe_anim()
 
 # =================================================================== the dive, the plate and the cookies
 TAU = lambda t: TW(t)
@@ -298,23 +298,23 @@ def plate_phys(dtau):
 def arc(u, a, b, h):
     return lerp(a, b, u) + 4 * h * u * (1 - u)
 
-def _pip_raw(t):
-    return S.char_state("pip", PIP_A, t, PIP_LINES, tw=TW, persp=False)
+def _phoebe_raw(t):
+    return S.char_state("phoebe", PHOEBE_A, t, PHOEBE_LINES, tw=TW, persp=False)
 
-# solve where Pip must be so that her paw meets the falling plate
+# solve where Phoebe must be so that her paw meets the falling plate
 _TC = TW(T["catchP"]) - TAU_TIP
 _PC = plate_phys(_TC)
 _YC = 890.0
-_s = _pip_raw(T["catchP"]); _s.update(x=0.0, y=_YC, bob=0.0, scale=0.95 * K.persp(_YC), squash=1.0)
-_px, _py = S.paw_world(_s, "pip")
-PIP_CATCH = (_PC[0] - HOLD_OFF[0] * _s["scale"] - _px, _YC, _YC + (_py - _YC) - (_PC[1] - HOLD_OFF[1] * _s["scale"]))
-_PIP_START = (CH_X1 + PIP_SEAT_DX * chair_sc(CH_Y1), CH_Y1 + 1, seat_h(CH_Y1))
+_s = _phoebe_raw(T["catchP"]); _s.update(x=0.0, y=_YC, bob=0.0, scale=0.95 * K.persp(_YC), squash=1.0)
+_px, _py = S.paw_world(_s, "phoebe")
+PHOEBE_CATCH = (_PC[0] - HOLD_OFF[0] * _s["scale"] - _px, _YC, _YC + (_py - _YC) - (_PC[1] - HOLD_OFF[1] * _s["scale"]))
+_PHOEBE_START = (CH_X1 + PHOEBE_SEAT_DX * chair_sc(CH_Y1), CH_Y1 + 1, seat_h(CH_Y1))
 
-def pip_state(t):
-    s = _pip_raw(t)
+def phoebe_state(t):
+    s = _phoebe_raw(t)
     if s["on_chair"] > 0.5 and t < T["leapP"]:
         ch = chair_state(t)
-        s["x"] = ch["x"] + s["face"] * PIP_SEAT_DX * ch["sc"]; s["y"] = ch["y"] + 1
+        s["x"] = ch["x"] + s["face"] * PHOEBE_SEAT_DX * ch["sc"]; s["y"] = ch["y"] + 1
         s["bob"] += seat_h(ch["y"])
         s["lean"] += ch["tilt"]
     elif T["leapP"] <= t < T["landP"] + 0.001:
@@ -322,14 +322,14 @@ def pip_state(t):
         tau = TW(t)
         if tau < tc:
             u = (tau - ta) / (tc - ta)
-            s["x"] = lerp(_PIP_START[0], PIP_CATCH[0], u); s["y"] = lerp(_PIP_START[1], PIP_CATCH[1], u)
-            s["bob"] = arc(u, _PIP_START[2], PIP_CATCH[2], 45)
+            s["x"] = lerp(_PHOEBE_START[0], PHOEBE_CATCH[0], u); s["y"] = lerp(_PHOEBE_START[1], PHOEBE_CATCH[1], u)
+            s["bob"] = arc(u, _PHOEBE_START[2], PHOEBE_CATCH[2], 45)
         else:
             u = (tau - tc) / (tl - tc)
-            s["x"] = lerp(PIP_CATCH[0], PIP_LAND[0], u); s["y"] = lerp(PIP_CATCH[1], PIP_LAND[1], u)
-            s["bob"] = PIP_CATCH[2] * (1 - u * u) + 30 * u * (1 - u)
+            s["x"] = lerp(PHOEBE_CATCH[0], PHOEBE_LAND[0], u); s["y"] = lerp(PHOEBE_CATCH[1], PHOEBE_LAND[1], u)
+            s["bob"] = PHOEBE_CATCH[2] * (1 - u * u) + 30 * u * (1 - u)
     elif t >= T["landP"]:
-        s["x"], s["y"] = PIP_LAND
+        s["x"], s["y"] = PHOEBE_LAND
     s["scale"] *= K.persp(s["y"])
     return s
 
@@ -363,8 +363,8 @@ def plate_state(t):
         dt = TW(t) - TAU_TIP
         x, y, r = plate_phys(dt)
         return x, y, r, "air"
-    s = pip_state(t)
-    px, py = S.paw_world(s, "pip")
+    s = phoebe_state(t)
+    px, py = S.paw_world(s, "phoebe")
     rc = plate_phys(_TC)[2]
     k = smooth((TW(t) - TW(T["catchP"])) / 0.22)
     return px + HOLD_OFF[0] * s["scale"] * s["face"], py + HOLD_OFF[1] * s["scale"], lerp(rc, 0.0, k), "held"
@@ -525,7 +525,7 @@ def draw_world(c, t, cam):
     swing = math.sin((t - b) * 5.5) * 0.05 * math.exp(-(t - b) * 1.1) if t > b else 0.0
     K.lamp(c, t, swing)
     S.dust_motes(c, TW(t))
-    ms, ps = milo_state(t), pip_state(t)
+    ms, ps = milo_state(t), phoebe_state(t)
     px, py, prot, pmode = plate_state(t)
     cookies = cookies_state(t)
     def draw_plate():
@@ -541,7 +541,7 @@ def draw_world(c, t, cam):
     if g and t >= T["glass_land"]:
         K.glasses_obj(c, g[0], g[1], g[3], g[2])
     ch = chair_state(t)
-    items = [("chair", ch["y"]), ("pip", ps["y"]), ("milo", ms["y"]), ("plant", K.PLANT_Y)]
+    items = [("chair", ch["y"]), ("phoebe", ps["y"]), ("milo", ms["y"]), ("plant", K.PLANT_Y)]
     wh = wheel_state(t)
     if wh: items.append(("wheel", wh[1]))
     slow = window(t, T["slow0"], T["slow1"], 0.3, 0.3)
@@ -552,11 +552,11 @@ def draw_world(c, t, cam):
                 for k in range(4):
                     y = ch["y"] - (40 + k * 45) * ch["sc"]
                     c.drawLine(ch["x"] - 110 * ch["sc"] - 40 - k * 10, y, ch["x"] - 110 * ch["sc"] - 160 - k * 25, y, stroke("#ffffff", 5, 0.5))
-        elif name == "pip":
+        elif name == "phoebe":
             if slow > 0 and T["leapP"] < t < T["landP"]:
-                trail = [S.head_world(pip_state(t - k * 0.12), "pip") for k in range(5)]
+                trail = [S.head_world(phoebe_state(t - k * 0.12), "phoebe") for k in range(5)]
                 motion_streaks(c, trail, 0.35 * slow, w=10)
-            CH.draw_pip(c, ps)
+            CH.draw_phoebe(c, ps)
         elif name == "milo":
             if ms["x"] < -150: continue
             if slow > 0 and T["leapM"] < t < T["landM"]:
@@ -584,7 +584,7 @@ def draw_world(c, t, cam):
             u = (t - t0) / 0.5
             sparkle(c, hx + 34 * ms["scale"] * ms["face"], hy - 22 * ms["scale"], 26 * math.sin(u * math.pi), a=1, rot=u * 2)
     # onomatopoeia
-    mh = S.head_world(ms, "milo"); ph = S.head_world(ps, "pip")
+    mh = S.head_world(ms, "milo"); ph = S.head_world(ps, "phoebe")
     S.onomatopoeia(c, t, "SQUEAK!", ms["x"] + 175, ms["y"] - 105, T["squeak"], dur=0.8, size=44, col="#ffe066", rot=-8)
     S.onomatopoeia(c, t, "squeak", ms["x"] + 140, ms["y"] - 110, T["squeak2"], dur=0.6, size=26, col="#ffe066", rot=10)
     S.onomatopoeia(c, t, "BONK!", CH_X1 + 70, 640, T["bump"], dur=0.8, size=56, col="#ff9f43", rot=-10)
@@ -617,7 +617,7 @@ def render(c, t):
         c.drawCircle(W / 2, H / 2, r, stroke("#5a2a1a", 10))
     io = T["iris_out"]
     if t >= io:
-        a1 = S.head_world(ms, "milo"); a2 = S.head_world(ps, "pip")
+        a1 = S.head_world(ms, "milo"); a2 = S.head_world(ps, "phoebe")
         sx, sy = S.world_to_screen(cam, (a1[0] + a2[0]) / 2, (a1[1] + a2[1]) / 2 + 30)
         u = t - io
         if u < 0.8: r = lerp(1300, 300, ease_in_out(u / 0.8))
@@ -635,4 +635,4 @@ if __name__ == "__main__":
         t0 = _t.time(); render(c, tt); dt = _t.time() - t0
         surf.makeImageSnapshot().save(out.replace("#", "%06.2f" % tt), skia.kPNG)
         print("t=%.2f  %.0f ms" % (tt, dt * 1000), flush=True)
-    print("PIP_CATCH", [round(v, 1) for v in PIP_CATCH], "FC1", [round(v, 1) for v in _FC1])
+    print("PHOEBE_CATCH", [round(v, 1) for v in PHOEBE_CATCH], "FC1", [round(v, 1) for v in _FC1])

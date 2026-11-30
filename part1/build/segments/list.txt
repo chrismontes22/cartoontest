@@ -71,5 +71,3 @@ file 'C:/Users/chris/OneDrive/Desktop/testrepos/Cartoon/part1/build/segments/seg
 file 'C:/Users/chris/OneDrive/Desktop/testrepos/Cartoon/part1/build/segments/seg_03360.mp4'
 file 'C:/Users/chris/OneDrive/Desktop/testrepos/Cartoon/part1/build/segments/seg_03408.mp4'
 file 'C:/Users/chris/OneDrive/Desktop/testrepos/Cartoon/part1/build/segments/seg_03456.mp4'
-file 'C:/Users/chris/OneDrive/Desktop/testrepos/Cartoon/part1/build/segments/seg_03504.mp4'
-file 'C:/Users/chris/OneDrive/Desktop/testrepos/Cartoon/part1/build/segments/seg_03552.mp4'

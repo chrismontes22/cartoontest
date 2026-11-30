@@ -320,7 +320,7 @@ def _title_bg(c):
         c.drawPath(p, fill("#fff1c9", 0.13))
     c.restore()
 
-def title_card(c, t, subtitle="PART 1:  THE TEMPTATION", milo_extra=None, pip_extra=None):
+def title_card(c, t, subtitle="PART 1:  THE TEMPTATION", milo_extra=None, phoebe_extra=None):
     c.save()
     c.drawImage(cached_full("title_bg", _title_bg), 0, 0)
     # falling crumbs
@@ -372,7 +372,7 @@ def title_card(c, t, subtitle="PART 1:  THE TEMPTATION", milo_extra=None, pip_ex
         c.drawPath(band, fill("#e2574c")); c.drawPath(band, stroke("#5a1a1a", 7))
         draw_text(c, subtitle, 0, 14, font("title", 58), fc="#fff4dc", oc="#5a1a1a", ow=8)
         c.restore()
-    # Milo and Pip peek in from the bottom corners
+    # Milo and Phoebe peek in from the bottom corners
     pk = clamp((t - 2.85) / 0.45)
     if pk > 0:
         e = ease_out_back(pk, 2.0)
@@ -384,8 +384,8 @@ def title_card(c, t, subtitle="PART 1:  THE TEMPTATION", milo_extra=None, pip_ex
         ps = dict(CH.DEFAULTS); ps.update(CH.FACES["smug"]); ps.update(CH.ARMS["rest"])
         ps.update(x=W - 250, y=H + 285 - e * 150, scale=1.15, face=-1, turn=0.5, look_x=0.6, look_y=-0.6, _t=t, sit=1.0)
         if blink_amount(t, 3) > 0: ps["eye_open"] = 1 - blink_amount(t, 3)
-        if pip_extra: ps.update(pip_extra)
-        CH.draw_pip(c, ps)
+        if phoebe_extra: ps.update(phoebe_extra)
+        CH.draw_phoebe(c, ps)
     c.restore()
 
 

@@ -7,7 +7,7 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
 VOICES = {
     "milo":    dict(voice="en-US-RogerNeural",   rate="+6%",  pitch="+28Hz"),
-    "pip":     dict(voice="en-GB-MaisieNeural",  rate="+4%",  pitch="+12Hz"),
+    "phoebe":  dict(voice="en-GB-MaisieNeural",  rate="+4%",  pitch="+12Hz"),
     "grandma": dict(voice="en-US-AriaNeural",    rate="-6%",  pitch="-16Hz"),
 }
 

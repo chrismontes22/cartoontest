@@ -1,6 +1,6 @@
 """Generate the voice lines for Part 1 and decode them to 48 kHz WAV.
 
-Most characters use edge-tts (neural TTS, which also reports word timings). Pip uses Gemini TTS, which takes acting
+Most characters use edge-tts (neural TTS, which also reports word timings). Phoebe uses Gemini TTS, which takes acting
 directions and sounds far more natural; its takes are kept in voice_takes/ because every generation is different and
 the free API quota is small. Gemini gives no word timings, so they come from aligning each take against an edge-tts
 reference read of the same line (align.py).
@@ -22,29 +22,29 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 GEMINI_MODEL = "gemini-3.8-flash-tts"
 GEMINI_LEVEL_DB = -18.0   # active-speech RMS the Gemini takes are normalised to (the level the mix was balanced for)
 
-PIP_STYLE = (
+PHOEBE_STYLE = (
     "Charming, playful cartoon cat with a light, gentle British accent. "
     "Youthful, bright, and warm with just a touch of regal poise and dry wit—"
-    "spirited and relatable, not overly posh, slow, or stiff. Lively, natural comedic timing."
+    "spirited and relatable, not overly posh, slow, or stiff. Brisk, lively, natural comedic timing."
 )
 
 VOICES = {
     "milo":    dict(voice="en-US-RogerNeural",   rate="+6%",  pitch="+28Hz"),
-    # Pip: a bright, youthful cartoon cat with a light British lilt and a touch of regal poise. Voiced by
-    # Gemini TTS ("Leda") with acting directions; ref is the edge voice used only for word timings.
-    "pip":     dict(engine="gemini", voice="Leda", style=PIP_STYLE, ref="en-GB-SoniaNeural"),
+    # Phoebe: a bright, youthful cartoon cat with a light British lilt and a touch of regal poise. Voiced by
+    # Gemini TTS ("Leda") with acting directions; speed adjusts pacing via ffmpeg atempo before alignment.
+    "phoebe":  dict(engine="gemini", voice="Leda", style=PHOEBE_STYLE, speed=1.16, ref="en-GB-SoniaNeural"),
     "grandma": dict(voice="en-US-AriaNeural",    rate="-6%",  pitch="-16Hz"),
 }
 
 LINES = [
-    ("l01", "milo",    "Pip! Do you smell that?"),
-    ("l02", "pip",     "Yes. Cookies. Chocolate chip. Freshly baked. My nose never lies."),
+    ("l01", "milo",    "Phoebe! Do you smell that?"),
+    ("l02", "phoebe",  "Yes. Cookies. Chocolate chip. Freshly baked. My nose never lies."),
     ("l03", "milo",    "Your nose once told you a sock was a sandwich."),
-    ("l04", "pip",     "It was a very convincing sock!"),
+    ("l04", "phoebe",  "It was a very convincing sock!"),
     ("l05", "milo",    "Just one little cookie... Grandma won't even notice."),
-    ("l06", "pip",     "Milo, there are twelve cookies."),
+    ("l06", "phoebe",  "Milo, there are twelve cookies."),
     ("l07", "milo",    "Exactly! She won't notice one missing."),
-    ("l08", "pip",     "What if she counts them?"),
+    ("l08", "phoebe",  "What if she counts them?"),
     ("l09", "milo",    "Who counts cookies?!"),
     ("l10", "grandma", "I count everything!"),
 ]
@@ -130,7 +130,11 @@ async def gen_gemini(key, who, text, retake=False):
     gain = GEMINI_LEVEL_DB - 20 * np.log10(np.sqrt(np.mean(act ** 2)))
     gain = min(gain, -1.0 - 20 * np.log10(np.max(np.abs(x)) + 1e-9))   # keep peaks under -1 dBFS
     wav = os.path.join(OUT, key + ".wav")
-    decode(take, wav, ["-af", "volume=%.2fdB" % gain])
+    af = ["volume=%.2fdB" % gain]
+    speed = v.get("speed", 1.0)
+    if speed != 1.0:
+        af.append("atempo=%.4f" % speed)
+    decode(take, wav, ["-af", ",".join(af)])
     decode(wav, os.path.join(OUT, key + ".mp3"))
     # word timings: edge-tts reference read of the same text, aligned onto the take
     ref_mp3 = os.path.join(OUT, key + "_ref.mp3"); ref_wav = ref_mp3[:-4] + ".wav"

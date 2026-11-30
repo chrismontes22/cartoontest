@@ -1,4 +1,4 @@
-"""Milo the puppy and Pip the kitten: procedural *quadruped* vector rigs drawn with skia.
+"""Milo the puppy and Phoebe the cat: procedural *quadruped* vector rigs drawn with skia.
 
 Coordinates are local to the character: origin on the floor under the head, +x is the direction the character
 faces, y grows downwards (so the head is at negative y). Scale 1 = about 300 px tall.
@@ -757,7 +757,7 @@ def _state(s):
     d = dict(DEFAULTS); d.update(s); d.setdefault("_t", 0.0); return d
 
 def rig_of(s, who):
-    return solve(_state(s), MILO_R if who == "milo" else PIP_R)
+    return solve(_state(s), MILO_R if who == "milo" else PHOEBE_R)
 
 def head_world(s, who):
     return to_world(s, rig_of(s, who)["head"])
@@ -945,11 +945,11 @@ def draw_milo(c, s):
     return draw_quadruped(c, s, MILO_R, MILO, draw_milo_head, milo_tail, milo_marks, milo_collar)
 
 
-# ------------------------------------------------------------------ Pip
-PIP = dict(fur="#aab6cc", light="#fbf7f2", shade_c="#8794ad", stripe="#6f7c96", ol="#343a52",
-           inner="#f6b0c0", nose="#f27d98", iris="#5fbf86", bow="#ff7aa8", bow_d="#d94f84", paw="#fbf7f2")
+# ------------------------------------------------------------------ Phoebe
+PHOEBE = dict(fur="#aab6cc", light="#fbf7f2", shade_c="#8794ad", stripe="#6f7c96", ol="#343a52",
+              inner="#f6b0c0", nose="#f27d98", iris="#5fbf86", bow="#ff7aa8", bow_d="#d94f84", paw="#fbf7f2")
 
-PIP_R = dict(
+PHOEBE_R = dict(
     hip=(-94.0, -82.0), sit_hip=(-56.0, -36.0), beg_hip=(-20.0, -34.0),
     sit_pitch=-37.0, beg_pitch=-76.0, crouch_dy=34.0,
     spine=(84.0, -4.0), neck=(94.0, -34.0), rump=(-28.0, -20.0), head_off=(0.0, -77.0), neck_base=(88.0, -20.0), neck_r=33.0,
@@ -962,8 +962,8 @@ PIP_R = dict(
 )
 
 # head outline: soft rounded top, full cheeks with a little fluff scallop, rounded chin (right half, mirrored)
-_PIP_HALF = [(34, -64), (60, -54), (77, -33), (84, -8), (87, 12), (93, 25), (83, 30), (85, 41), (64, 56), (33, 66)]
-PIP_HEAD = [(0, -67)] + _PIP_HALF + [(0, 70)] + [(-x, y) for (x, y) in reversed(_PIP_HALF)]
+_PHOEBE_HALF = [(34, -64), (60, -54), (77, -33), (84, -8), (87, 12), (93, 25), (83, 30), (85, 41), (64, 56), (33, 66)]
+PHOEBE_HEAD = [(0, -67)] + _PHOEBE_HALF + [(0, 70)] + [(-x, y) for (x, y) in reversed(_PHOEBE_HALF)]
 
 
 def cat_ear(w, L, tipx):
@@ -975,7 +975,7 @@ def cat_ear(w, L, tipx):
     return p
 
 
-def pip_tail(c, P, s, rig, M):
+def phoebe_tail(c, P, s, rig, M):
     t = s["_t"]; ol = M["ol"]
     sw = s["tail"] + math.sin(t * s["tail_speed"] * 0.35) * (0.35 + s["tail_amp"])
     c.save(); c.translate(*rig["rump"]); c.rotate(rig["pitch"] * 0.6)
@@ -994,7 +994,7 @@ def pip_tail(c, P, s, rig, M):
     c.restore()
 
 
-def pip_marks(c, P, s, rig, M, body, chest=None):
+def phoebe_marks(c, P, s, rig, M, body, chest=None):
     B = rig["B"]; pitch = rig["pitch"]
     c.save(); c.clipPath(body, doAntiAlias=True)
     for bx in (-4, 20, 44):
@@ -1006,9 +1006,9 @@ def pip_marks(c, P, s, rig, M, body, chest=None):
     c.restore()
 
 
-def draw_pip_head(c, P, s, rig, M):
+def draw_phoebe_head(c, P, s, rig, M):
     t = s["_t"]; ol = M["ol"]; ow = 5; tx = rig["tx"]; perk = s["ear_perk"]; dr = s["droop"]; sniff = s["sniff"]
-    head = blob(PIP_HEAD)
+    head = blob(PHOEBE_HEAD)
     ears, inners, tfs = [], [], []
     for side in (-1, 1):
         m = skia.Matrix(); m.setTranslate(side * 47 + tx * 0.5, -38)
@@ -1067,8 +1067,8 @@ def draw_pip_head(c, P, s, rig, M):
     draw_sweat(c, P, 66 + tx, -44, s["sweat"], t)
 
 
-def draw_pip(c, s):
-    return draw_quadruped(c, s, PIP_R, PIP, draw_pip_head, pip_tail, pip_marks)
+def draw_phoebe(c, s):
+    return draw_quadruped(c, s, PHOEBE_R, PHOEBE, draw_phoebe_head, phoebe_tail, phoebe_marks)
 
 
 # ------------------------------------------------------------------ presets

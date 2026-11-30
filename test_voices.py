@@ -3,7 +3,7 @@
 Workflow:
   1. Paste your Gemini API key into API_KEY below.
   2. Run `python test_voices.py` in the terminal.
-  3. Pick one or more of the 30 voices for Milo, Pip, and Grandma in the popup window.
+  3. Pick one or more of the 30 voices for Milo, Phoebe, and Grandma in the popup window.
   4. Click "Play Voices" — the script plays each audition directly in memory (no files created).
 
 Reads dialogue lines directly from part1/voices.py and part2/voices.py (via AST parsing,
@@ -47,7 +47,7 @@ OUT_DIR = "voice_tests"
 
 CHARACTER_LABELS = {
     "milo": "Milo (Puppy)",
-    "pip": "Pip (Kitten)",
+    "phoebe": "Phoebe (Cat)",
     "grandma": "Grandma",
 }
 
@@ -88,17 +88,17 @@ ALL_VOICES = {
 # Curated candidate voices per character for quick auditioning
 CHARACTER_VOICES = {
     "milo": ["Puck", "Fenrir", "Achird", "Zubenelgenubi", "Sadachbia"],
-    "pip": ["Leda", "Zephyr", "Aoede", "Despina", "Erinome"],
+    "phoebe": ["Leda", "Zephyr", "Aoede", "Despina", "Erinome"],
     "grandma": ["Gacrux", "Sulafat", "Kore", "Vindemiatrix", "Achernar"],
 }
 
 # Default acting/delivery directions passed to Gemini TTS
 CHARACTER_STYLES = {
     "milo": "energetic, goofy cartoon puppy, expressive and playful",
-    "pip": (
+    "phoebe": (
         "Charming, playful cartoon cat with a light, gentle British accent. "
         "Youthful, bright, and warm with just a touch of regal poise and dry wit—"
-        "spirited and relatable, not overly posh, slow, or stiff. Lively, natural comedic timing."
+        "spirited and relatable, not overly posh, slow, or stiff. Brisk, lively, natural comedic timing."
     ),
     "grandma": "warm but stern cartoon grandmother with sharp comedic timing",
 }
@@ -106,7 +106,7 @@ CHARACTER_STYLES = {
 # Signature lines used when running with no --lines / --part / --all-lines flags
 DEFAULT_SAMPLE_LINES = {
     "milo": ["l01"],
-    "pip": ["l02"],
+    "phoebe": ["l02"],
     "grandma": ["l10"],
 }
 
@@ -314,11 +314,11 @@ class VoicePickerDialog:
 
         cols = ttk.Frame(outer)
         cols.pack(fill=tk.BOTH, expand=True, pady=(4, 10))
-        for idx, who in enumerate(("milo", "pip", "grandma")):
+        for idx, who in enumerate(("milo", "phoebe", "grandma")):
             cols.columnconfigure(idx, weight=1, uniform="chars")
         cols.rowconfigure(0, weight=1)
 
-        for idx, who in enumerate(("milo", "pip", "grandma")):
+        for idx, who in enumerate(("milo", "phoebe", "grandma")):
             self._build_character_column(cols, idx, who)
 
         opts = ttk.LabelFrame(outer, text="Run Options", padding=10)
@@ -461,7 +461,7 @@ class VoicePickerDialog:
         if not any(voices_by_char.values()):
             messagebox.showwarning(
                 "No Voices Selected",
-                "Select at least one voice for Milo, Pip, or Grandma.",
+                "Select at least one voice for Milo, Phoebe, or Grandma.",
                 parent=self.root,
             )
             return
@@ -514,7 +514,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Audition Gemini TTS voices on cartoon script lines.")
     parser.add_argument("--list", action="store_true", help="List parsed script lines and available voices, then exit.")
     parser.add_argument("--no-gui", action="store_true", help="Skip the Tkinter voice picker and use CLI/default settings.")
-    parser.add_argument("--char", nargs="+", choices=["milo", "pip", "grandma"], help="Filter by character(s).")
+    parser.add_argument("--char", nargs="+", choices=["milo", "phoebe", "grandma"], help="Filter by character(s).")
     parser.add_argument("--lines", nargs="+", help="Specific line IDs to test (e.g. l01 p06).")
     parser.add_argument("--part", type=int, choices=[1, 2], help="Test all lines from part 1 or part 2.")
     parser.add_argument("--all-lines", action="store_true", help="Test all lines from both parts.")

@@ -10,7 +10,7 @@ from timeline import build
 
 T = build()
 MILO_LINES = ["l01", "l03", "l05", "l07", "l09"]
-PIP_LINES = ["l02", "l04", "l06", "l08"]
+PHOEBE_LINES = ["l02", "l04", "l06", "l08"]
 WORLD = (-300, -80, W + 300, H + 80)
 SS = 2.0          # supersampling of the cached static background
 
@@ -40,7 +40,7 @@ def milo_anim():
     a.to(s + 0.05, 0.2, "io", nose_up=0.0, sniff=0.0)
     expr(a, s + 0.06, 0.14, "excited")
     a.to(s + 0.22, 0.16, "io", face=-1.0)
-    # --- l01 "Pip! Do you smell that?"
+    # --- l01 "Phoebe! Do you smell that?"
     l = L["l01"]
     a.to(l, 0.1, "o", bob=26.0); a.to(l + 0.1, 0.2, "i", bob=0.0)
     a.to(l, 0.28, "back", lift_f=1.0, af_a=106.0, af_e=24.0)
@@ -48,7 +48,7 @@ def milo_anim():
     a.to(ws - 0.05, 0.2, "io", nose_up=0.45, sniff=1.0, closed_eyes=1.0)
     a.to(ws + 0.5, 0.25, "io", nose_up=0.0, sniff=0.0, closed_eyes=0.0)
     a.to(line_end("l01") - 0.1, 0.4, "io", lift_f=0.0, af_a=10.0, af_e=0.0)
-    # --- l02 (Pip talks) Milo listens, then sniffs along, then gets sceptical
+    # --- l02 (Phoebe talks) Milo listens, then sniffs along, then gets sceptical
     l2 = L["l02"]
     expr(a, l2 + 0.2, 0.4, "happy"); a.to(l2 + 0.2, 0.4, "io", look_x=1.0)
     w4 = word_time("l02", 4)
@@ -61,7 +61,7 @@ def milo_anim():
     a.to(l3 - 0.1, 0.4, "io", head_tilt=-5.0, lean=3.0)
     pulse(a, word_time("l03", 6) - 0.05, 0.12, 0.25, 0.3, brow_asym=(1.0, 0.0))
     pulse(a, word_time("l03", 9) - 0.05, 0.12, 0.35, 0.3, brow_y=(0.8, -0.2))
-    # --- l04 (Pip) Milo stays deadpan, then glances at the camera
+    # --- l04 (Phoebe) Milo stays deadpan, then glances at the camera
     a.to(L["l04"] + 0.1, 0.3, "io", head_tilt=0.0, lean=0.0, lid=0.55)
     a.to(word_time("l04", 4), 0.25, "io", turn=0.0, look_x=0.0, look_y=0.05)
     a.to(T["bubble_out"] + 0.05, 0.2, "io", turn=0.4, look_x=1.0, look_y=0.0)
@@ -81,7 +81,7 @@ def milo_anim():
     expr(a, w4 - 0.4, 0.3, "scheming")
     arms(a, w4 - 0.35, 0.3, "present")
     a.to(w4 - 0.4, 0.3, "io", look_x=1.0, look_y=0.0, nose_up=0.0, lean=5.0, tail_amp=0.4, tail_speed=12.0)
-    # --- l06 (Pip) "there are twelve cookies" -> Milo glances back over his shoulder at the plate
+    # --- l06 (Phoebe) "there are twelve cookies" -> Milo glances back over his shoulder at the plate
     l6 = L["l06"]
     arms(a, l6 - 0.1, 0.35, "rest"); expr(a, l6, 0.3, "neutral"); a.to(l6, 0.3, "io", lean=0.0)
     w3 = word_time("l06", 3)
@@ -96,7 +96,7 @@ def milo_anim():
     a.to(w1 - 0.1, 0.3, "io", wave=1.0, head_tilt=4.0, tail_amp=0.6)
     a.to(line_end("l07") - 0.1, 0.3, "io", wave=0.0, head_tilt=0.0)
     arms(a, line_end("l07"), 0.35, "rest")
-    # --- l08 (Pip) "What if she counts them?" Milo smug
+    # --- l08 (Phoebe) "What if she counts them?" Milo smug
     expr(a, L["l08"], 0.3, "happy")
     # --- l09 "Who counts cookies?!"
     l9 = L["l09"]
@@ -132,7 +132,7 @@ def milo_anim():
     return a
 
 
-def pip_anim():
+def phoebe_anim():
     a = Anim(**CH.DEFAULTS)
     a.defaults.update(CH.FACES["sniff"]); a.defaults.update(CH.ARMS["lick"])
     a.defaults.update(x=560.0, y=925.0, scale=0.95, face=1.0, turn=0.25, lick=1.0, nose_up=0.0, sniff=0.0, smile=0.5, sit=1.0,
@@ -160,7 +160,7 @@ def pip_anim():
     a.to(w7 + 0.22, 0.2, "io", arm_over=0.0, paw_face=0.0, paw_fy=58.0, af_a=72.0, af_e=68.0)
     arms(a, line_end("l02") + 0.05, 0.4, "rest")
     a.to(line_end("l02") + 0.05, 0.4, "io", nose_up=0.0)
-    # --- l03 Milo: "...a sock was a sandwich" -> Pip flusters
+    # --- l03 Milo: "...a sock was a sandwich" -> Phoebe flusters
     pulse(a, word_time("l03", 6) - 0.02, 0.1, 0.4, 0.3, eye_size=(1.15, 1.0), ear_perk=(0.6, 0.0), lid=(0.0, 0.0), smile=(-0.3, -0.2))
     expr(a, word_time("l03", 9), 0.25, "nervous"); a.to(word_time("l03", 9), 0.25, "io", blush=0.9)
     # --- l04 "It was a very convincing sock!"
@@ -205,8 +205,8 @@ def pip_anim():
 
 
 MILO_A = milo_anim()
-PIP_A = pip_anim()
-STILL = {"milo": [(T["freeze"], T["sneak"])], "pip": [(T["freeze"], T["reveal"] - 0.55)]}
+PHOEBE_A = phoebe_anim()
+STILL = {"milo": [(T["freeze"], T["sneak"])], "phoebe": [(T["freeze"], T["reveal"] - 0.55)]}
 
 
 def blink_amount(t, seed):
@@ -221,14 +221,14 @@ def blink_amount(t, seed):
 
 
 def char_state(who, t):
-    a = MILO_A if who == "milo" else PIP_A
+    a = MILO_A if who == "milo" else PHOEBE_A
     s = dict(CH.DEFAULTS); s.update(a.state(t))
     still = None
     for (t0, t1) in STILL[who]:
         if t0 <= t < t1: still = t0
     s["_t"] = t if still is None else still
     lt = s["_t"]
-    lines = MILO_LINES if who == "milo" else PIP_LINES
+    lines = MILO_LINES if who == "milo" else PHOEBE_LINES
     op, wd = mouth_at(lines, t)
     s["talk"] = op * 0.95; s["talk_w"] = wd
     if op > 0:
@@ -471,13 +471,13 @@ def thought_bubble(c, t, milo_head):
     c.save(); c.clipPath(oval(0, 0, rx - 4, ry - 6), doAntiAlias=True)
     c.drawPath(oval(0, 0, rx, ry), skia.Paint(AntiAlias=True, Shader=lin_grad(0, -ry, 0, ry, [C("#e9f6ff", a), C("#cfe7f7", a)])))
     c.drawPath(oval(0, 120, rx * 1.2, 50), fill("#bfdcc0", a))
-    # memory: Pip happily about to chomp a sock sandwich
+    # memory: Phoebe happily about to chomp a sock sandwich
     lt = t - t0
     ps = dict(CH.DEFAULTS); ps.update(CH.FACES["happy"]); ps.update(CH.ARMS["present"])
     chomp = 0.5 + 0.5 * math.sin(lt * 9)
     ps.update(x=-60, y=118, scale=0.5, face=1, turn=0.5, _t=t, happy_eyes=1, mouth=0.4 + 0.7 * chomp, smile=1.0, blush=0.7,
               alpha=a, af_a=82, af_e=55, lift_f=1.0, sit=1.0, head_tilt=6)
-    CH.draw_pip(c, ps)
+    CH.draw_phoebe(c, ps)
     sx, sy = 40 + chomp * -8, -18
     c.save(); c.translate(sx, sy); c.rotate(-8)
     # sandwich: bread, lettuce, and a very convincing striped sock
@@ -641,7 +641,7 @@ def title_card(c, t):
         c.drawPath(band, fill("#e2574c")); c.drawPath(band, stroke("#5a1a1a", 7))
         draw_text(c, "PART 1:  THE TEMPTATION", 0, 14, font("title", 58), fc="#fff4dc", oc="#5a1a1a", ow=8)
         c.restore()
-    # Milo and Pip peek in from the bottom corners
+    # Milo and Phoebe peek in from the bottom corners
     pk = clamp((t - 2.85) / 0.45)
     if pk > 0:
         e = ease_out_back(pk, 2.0)
@@ -652,7 +652,7 @@ def title_card(c, t):
         ps = dict(CH.DEFAULTS); ps.update(CH.FACES["smug"]); ps.update(CH.ARMS["rest"])
         ps.update(x=W - 250, y=H + 285 - e * 150, scale=1.15, face=-1, turn=0.5, look_x=0.6, look_y=-0.6, _t=t, sit=1.0)
         if blink_amount(t, 3) > 0: ps["eye_open"] = 1 - blink_amount(t, 3)
-        CH.draw_pip(c, ps)
+        CH.draw_phoebe(c, ps)
     c.restore()
 
 
@@ -707,19 +707,19 @@ def draw_world(c, t, cam):
     glow = window(t, st, L["l05"], 0.6)
     K.plate_and_cookies(c, t, 12, jiggle=rattle, glow=glow, sparkle_amt=0.35 + 0.65 * glow)
     badge_12(c, t)
-    ms = char_state("milo", t); ps = char_state("pip", t)
-    # scent trail: first to Milo's nose (he follows it in), then to Pip's
+    ms = char_state("milo", t); ps = char_state("phoebe", t)
+    # scent trail: first to Milo's nose (he follows it in), then to Phoebe's
     if t < L["l02"]:
         amt = window(t, T["kitchen"], L["l01"] + 0.6, 1.0, 0.6)
         nx, ny = nose_world(ms, "milo")
         aroma_ribbon(c, t, nx + 8, ny - 4, amt)
     pa = window(t, L["l02"] - 0.3, word_time("l02", 6), 0.6, 0.6)
     if pa > 0:
-        nx, ny = nose_world(ps, "pip"); aroma_ribbon(c, t, nx + 6, ny - 4, pa)
-    order = sorted([("pip", ps), ("milo", ms)], key=lambda p: p[1]["y"])
+        nx, ny = nose_world(ps, "phoebe"); aroma_ribbon(c, t, nx + 6, ny - 4, pa)
+    order = sorted([("phoebe", ps), ("milo", ms)], key=lambda p: p[1]["y"])
     for who, s in order:
         if s["x"] < -150 and who == "milo": continue
-        (CH.draw_milo if who == "milo" else CH.draw_pip)(c, s)
+        (CH.draw_milo if who == "milo" else CH.draw_phoebe)(c, s)
     rust = window(t, T["hide"], T["hide"] + 0.7, 0.05, 0.5)
     K.plant(c, t, rust)
     # sparkles around dreamy Milo
@@ -738,7 +738,7 @@ def draw_world(c, t, cam):
         onomatopoeia(c, t, "sniff!", nx + 30, ny - 50 - k * 6, s0, size=38, rot=-12 + k * 8)
     for wi in (1, 2, 4):
         s0 = word_time("l02", wi) - 0.62
-        nx, ny = nose_world(ps, "pip")
+        nx, ny = nose_world(ps, "phoebe")
         onomatopoeia(c, t, "sniff", nx + 50, ny - 60, s0, size=32, rot=-8)
     onomatopoeia(c, t, "gulp!", head_world(ms, "milo")[0] + 175, head_world(ms, "milo")[1] + 70, T["freeze"] + 1.35, dur=0.9, size=40, rot=10)
     c.restore()

@@ -164,7 +164,7 @@ class Mixer:
         self.voices, self.sfx, self.music = Bus(self.N), Bus(self.N), Bus(self.N)
 
     def place_voices(self, line_times, pans=None, grandma_fx=True):
-        pans = pans or {"milo": 0.18, "pip": -0.22, "grandma": 0.45}
+        pans = pans or {"milo": 0.18, "phoebe": -0.22, "grandma": 0.45}
         for k in sorted(line_times):
             v = voice(k); a = v["audio"].astype(np.float64)
             if v["who"] == "grandma" and grandma_fx:

@@ -168,7 +168,7 @@ voices, sfx, music = Bus(), Bus(), Bus()
 
 # ================================================================ voices
 def place_voices():
-    pans = {"milo": 0.18, "pip": -0.22, "grandma": 0.45}
+    pans = {"milo": 0.18, "phoebe": -0.22, "grandma": 0.45}
     for k in sorted(L):
         v = voice(k); a = v["audio"].astype(np.float64)
         if v["who"] == "grandma":

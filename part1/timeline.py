@@ -62,9 +62,9 @@ def events():
     add("hop", LINE_TIMES["l01"] + 0.02, pan=0.2)
     add("sniff", word_time("l01", 3) + 0.05, who="milo", n=2, pan=0.2)
     add("perk", LINE_TIMES["l01"] + 0.12, pan=-0.2)
-    # Pip's connoisseur sniffs
+    # Phoebe's connoisseur sniffs
     for wi in (1, 2, 4):
-        add("sniff", word_time("l02", wi) - 0.62, who="pip", n=2, pan=-0.2)
+        add("sniff", word_time("l02", wi) - 0.62, who="phoebe", n=2, pan=-0.2)
     add("boop", word_time("l02", 7) - 0.02, pan=-0.2)     # taps her nose on "nose"
     # thought bubble
     add("bubble", t["bubble_in"], pan=0)
