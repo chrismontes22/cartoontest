@@ -539,8 +539,33 @@ def draw_leg_back(c, P, leg, fur, paw, ol, ow):
     c.drawPath(p, P.stroke(ol, ow)); toes(c, P, leg, ol)
 
 
+def ribbon(pts, ws):
+    """Filled variable-width stroke along the polyline pts (ws = full width at each point): a brush line that can
+    swell and taper to nothing, used where an ink contour should melt into the body instead of stopping."""
+    n = len(pts)
+    left, right = [], []
+    for i in range(n):
+        p0 = pts[max(0, i - 1)]; p1 = pts[min(n - 1, i + 1)]
+        tx, ty = p1[0] - p0[0], p1[1] - p0[1]
+        d = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / d, tx / d
+        h = ws[i] * 0.5
+        left.append((pts[i][0] + nx * h, pts[i][1] + ny * h))
+        right.append((pts[i][0] - nx * h, pts[i][1] - ny * h))
+    return poly(left + right[::-1])
+
+
+# direction (character-local) the shoulder contour wraps towards: up and back over the shoulder blade
+_SHOULDER_UP = (-0.45, -0.89)
+
+
 def draw_leg_front(c, P, leg, body, fur, paw, shade_c, ol, ow):
-    """Near front leg drawn on the camera side with a crisp open-shoulder ink taper."""
+    """Near front leg drawn on the camera side of the torso.
+
+    The leg is filled as one rounded shape (no clipped edge, so markings underneath are covered by the curve of the
+    shoulder rather than a straight cut). Outside the torso it gets a crisp outline; inside the torso its two side
+    contours turn into brush strokes that follow the round of the shoulder and taper away, the upper/back one wrapping
+    further around so the shoulder still reads as a shape."""
     p = leg_path(leg)
     ch = leg["chain"]
     (rx, ry), r_sh = ch[0]
@@ -555,48 +580,58 @@ def draw_leg_front(c, P, leg, body, fur, paw, shade_c, ol, ow):
     degenerate = d <= abs(r_sh - r_el) + 0.05
     a = math.acos(clamp((r_sh - r_el) / max(d, abs(r_sh - r_el) + 0.05), -1.0, 1.0))
 
-    # Trim the back cap of the shoulder circle so it blends cleanly into the torso without covering collar/marks.
-    back_cap = poly([
-        (rx - ux * (r_sh + 2.0) + nx * (r_sh + 2.0), ry - uy * (r_sh + 2.0) + ny * (r_sh + 2.0)),
-        (rx - ux * (0.15 * r_sh) + nx * (r_sh + 2.0), ry - uy * (0.15 * r_sh) + ny * (r_sh + 2.0)),
-        (rx - ux * (0.15 * r_sh) - nx * (r_sh + 2.0), ry - uy * (0.15 * r_sh) - ny * (r_sh + 2.0)),
-        (rx - ux * (r_sh + 2.0) - nx * (r_sh + 2.0), ry - uy * (r_sh + 2.0) - ny * (r_sh + 2.0)),
-    ])
-    c.save()
-    c.clipPath(back_cap, skia.ClipOp.kDifference, True)
     c.drawPath(p, P.fill(fur))
-    c.save(); c.clipPath(body, skia.ClipOp.kDifference, True); shade(c, P, p, shade_c, 8, -6, 0.5); c.restore()
-    sock(c, P, p, leg, paw)
+    # form shading only where the leg hangs free of the torso; it fades in below the body line instead of starting
+    # on a hard edge
+    c.saveLayer(None, None)
+    shade(c, P, p, shade_c, 8, -6, 0.5)
+    eraser = skia.Paint(AntiAlias=True, BlendMode=skia.BlendMode.kDstOut)
+    eraser.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 4.5))
+    c.drawPath(body, eraser)
     c.restore()
+    sock(c, P, p, leg, paw)
 
     pad = ow + 2.0
-    tapers = []
+    strokes = []
     if degenerate:
         cap_mask = circle(rx, ry, r_sh + pad)
     else:
-        side_pts = {}
+        sides = []
         for sgn in (1, -1):
             ang = base + sgn * a
             enx, eny = math.cos(ang), math.sin(ang)
+            sides.append((enx * _SHOULDER_UP[0] + eny * _SHOULDER_UP[1], sgn, ang, enx, eny))
+        lead_sgn = max(sides)[1]
+        side_pts = {}
+        for _, sgn, ang, enx, eny in sides:
             ax, ay = rx + enx * r_sh, ry + eny * r_sh
             bx, by = el[0] + enx * r_el, el[1] + eny * r_el
             seg_len = math.hypot(bx - ax, by - ay)
-            t_full = min(seg_len * 0.65, r_sh * 0.80)
-            u_t = t_full / max(seg_len, 1e-4)
-            q1 = vlerp((ax, ay), (bx, by), u_t)
             usx, usy = ((bx - ax) / seg_len, (by - ay) / seg_len) if seg_len > 1e-4 else (ux, uy)
-            q1_ext = vlerp((ax, ay), (bx, by), min(1.0, (t_full + 1.5) / max(seg_len, 1e-4)))
+            t_full = min(seg_len * 0.65, r_sh * 0.9)
+            q1 = vlerp((ax, ay), (bx, by), t_full / max(seg_len, 1e-4))
             side_pts[sgn] = (q1[0] + enx * pad - usx * 1.0, q1[1] + eny * pad - usy * 1.0)
-            if t_full > 1.0:
-                hw = ow * 0.5
-                ctrl_hw = 0.65 * hw
-                mid = vlerp((ax, ay), q1, 0.55)
-                tp = skia.Path()
-                tp.moveTo(q1_ext[0] + enx * hw, q1_ext[1] + eny * hw)
-                tp.quadTo(mid[0] + enx * ctrl_hw, mid[1] + eny * ctrl_hw, ax, ay)
-                tp.quadTo(mid[0] - enx * ctrl_hw, mid[1] - eny * ctrl_hw, q1_ext[0] - enx * hw, q1_ext[1] - eny * hw)
-                tp.close()
-                tapers.append(tp)
+            # centre line: a little past the mask edge (overlaps the crisp outline), up the side of the upper leg to
+            # the shoulder, then on around the shoulder's curve
+            sweep = math.radians(62.0 if sgn == lead_sgn else 22.0)
+            pts = [(q1[0] + usx * 2.0, q1[1] + usy * 2.0)]
+            for k in range(1, 7):
+                pts.append(vlerp(pts[0], (ax, ay), k / 6))
+            n_arc = 12
+            for k in range(1, n_arc + 1):
+                th = ang + sgn * sweep * k / n_arc
+                pts.append((rx + math.cos(th) * r_sh, ry + math.sin(th) * r_sh))
+            # widths by arc length: full ink at the start, smooth taper to a point at the end
+            acc = [0.0]
+            for i in range(1, len(pts)):
+                acc.append(acc[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+            tot = max(acc[-1], 1e-3)
+            hold = 0.25 if sgn == lead_sgn else 0.0
+            ws = []
+            for s_ in acc:
+                u = clamp((s_ / tot - hold) / (1 - hold))
+                ws.append(ow * math.cos(u * math.pi / 2) ** 0.9)
+            strokes.append(ribbon(pts, ws))
         cap_mask = poly([
             (rx - ux * (r_sh + pad) + nx * (r_sh + pad), ry - uy * (r_sh + pad) + ny * (r_sh + pad)),
             side_pts[1],
@@ -604,7 +639,7 @@ def draw_leg_front(c, P, leg, body, fur, paw, shade_c, ol, ow):
             (rx - ux * (r_sh + pad) - nx * (r_sh + pad), ry - uy * (r_sh + pad) - ny * (r_sh + pad)),
         ])
 
-    # Crisp full-opacity outline outside the body, and inside the body outside the shoulder opening.
+    # Crisp full-opacity outline outside the body, and inside the body away from the shoulder.
     c.save(); c.clipPath(body, skia.ClipOp.kDifference, True)
     c.drawPath(p, P.stroke(ol, ow))
     c.restore()
@@ -614,15 +649,15 @@ def draw_leg_front(c, P, leg, body, fur, paw, shade_c, ol, ow):
     c.drawPath(p, P.stroke(ol, ow))
     c.restore()
 
-    if tapers:
+    if strokes:
         forearm_inner = union([
             capsule(el, r_el * 0.85, wr, r_wr * 0.85),
             rot_oval(pcx, pcy, prx * 0.85, pry * 0.85, pang),
         ])
         c.save(); c.clipPath(body, doAntiAlias=True)
         c.clipPath(forearm_inner, skia.ClipOp.kDifference, True)
-        for tp in tapers:
-            c.drawPath(tp, P.fill(ol))
+        for sp in strokes:
+            c.drawPath(sp, P.fill(ol))
         c.restore()
 
     toes(c, P, leg, ol)
@@ -685,9 +720,10 @@ def draw_quadruped(c, s, R, M, head_fn, tail_fn, marks_fn, neck_fn=None):
     fn = leg_path(L["front_near"])
     neck_cap = capsule(nb, R["neck_r"], vadd(rig["head"], (0, 10)), R["neck_r"] * 0.9)
     torso = fill_holes(union([body, hn, neck_cap]))
+    neck_core = fill_holes(union([body, neck_cap]))
     c.drawPath(torso, P.fill(M["fur"]))
     shade(c, P, torso, M["shade_c"], 11, -9, 0.7)
-    marks_fn(c, P, s, rig, M, body)
+    marks_fn(c, P, s, rig, M, body, chest=neck_core)
     sock(c, P, hn, L["hind_near"], M["paw"])
     c.save(); c.clipPath(fn, skia.ClipOp.kDifference, True)
     c.drawPath(torso, P.stroke(ol, ow))
@@ -698,7 +734,6 @@ def draw_quadruped(c, s, R, M, head_fn, tail_fn, marks_fn, neck_fn=None):
     if not over_head:
         draw_leg_front(c, P, L["front_near"], body, M["fur"], M["paw"], M["shade_c"], ol, ow)
     if neck_fn:
-        neck_core = fill_holes(union([body, neck_cap]))
         neck_fn(c, P, s, rig, M, neck_core)
     c.save(); c.translate(*rig["head"]); c.rotate(rig["head_rot"])
     head_fn(c, P, s, rig, M)
@@ -774,10 +809,14 @@ def milo_tail(c, P, s, rig, M):
     c.restore()
 
 
-def milo_marks(c, P, s, rig, M, body):
+def milo_marks(c, P, s, rig, M, body, chest=None):
     B = rig["B"]; pitch = rig["pitch"]
+    # chest blaze: a tall oval set forward on the chest so its inner edge is one smooth curve lying just under the
+    # resting near front leg; it runs from the throat (clipped to body + neck) down to the front of the chest
+    c.save(); c.clipPath(chest if chest is not None else body, doAntiAlias=True)
+    cx, cy = B((124, 0)); c.drawPath(rot_oval(cx, cy, 20, 44, pitch), P.fill(M["light"]))
+    c.restore()
     c.save(); c.clipPath(body, doAntiAlias=True)
-    cx, cy = B((110, 12)); c.drawPath(rot_oval(cx, cy, 22, 28, pitch), P.fill(M["light"]))
     cx, cy = B((14, -44)); c.drawPath(rot_oval(cx, cy, 46, 22, pitch - 4), P.fill(M["brown"]))
     shade(c, P, rot_oval(cx, cy, 46, 22, pitch - 4), M["brown_d"], 8, -8, 0.6)
     c.restore()
@@ -955,12 +994,15 @@ def pip_tail(c, P, s, rig, M):
     c.restore()
 
 
-def pip_marks(c, P, s, rig, M, body):
+def pip_marks(c, P, s, rig, M, body, chest=None):
     B = rig["B"]; pitch = rig["pitch"]
     c.save(); c.clipPath(body, doAntiAlias=True)
     for bx in (-4, 20, 44):
         c.drawPath(curve([B((bx, -46)), B((bx + 5, -30)), B((bx - 1, -16))]), P.stroke(M["stripe"], 7))
-    cx, cy = B((106, 6)); c.drawPath(rot_oval(cx, cy, 19, 28, pitch), P.fill(M["light"]))
+    c.restore()
+    # chest blaze (see milo_marks)
+    c.save(); c.clipPath(chest if chest is not None else body, doAntiAlias=True)
+    cx, cy = B((116, 0)); c.drawPath(rot_oval(cx, cy, 17, 40, pitch), P.fill(M["light"]))
     c.restore()
 
 

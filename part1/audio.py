@@ -63,6 +63,9 @@ def reverb_ir(length=1.4, decay=3.0, lpf=6000, seed=1):
 
 IR_ROOM = reverb_ir(0.9, 6.0, 5000, 1)
 IR_HALL = reverb_ir(2.6, 2.2, 4500, 2)
+# dialogue: a tiny, dead room (~0.35 s tail) mixed very low - just enough air that the voices don't sound pasted on,
+# without the echoey tail the 1 s kitchen room gave them
+IR_VOICE = reverb_ir(0.3, 20.0, 4500, 3)
 
 def add_reverb(st, ir, wet):
     out = []
@@ -537,7 +540,7 @@ def main():
     duck = 1 - 0.45 * np.clip(env, 0, 1)
     mus = [music.L * duck, music.R * duck]
     # hard cut of the music at the record scratch (except the cue that follows)
-    voc = add_reverb(voices.stereo(), IR_ROOM, 0.10)
+    voc = add_reverb(voices.stereo(), IR_VOICE, 0.04)
     fx = add_reverb(sfx.stereo(), IR_ROOM, 0.12)
     mus = add_reverb(mus, IR_ROOM, 0.18)
     # title music sits a little lower so it doesn't overpower the dialogue that follows

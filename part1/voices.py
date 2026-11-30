@@ -9,7 +9,9 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
 VOICES = {
     "milo":    dict(voice="en-US-RogerNeural",   rate="+6%",  pitch="+28Hz"),
-    "pip":     dict(voice="en-GB-MaisieNeural",  rate="+4%",  pitch="+12Hz"),
+    # Pip: same British voice, aged up a little - lower pitch plus a gentle "tape" drop (tape < 1 slows the clip,
+    # lowering pitch and formants together, so she sounds like an older girl rather than just a deeper child)
+    "pip":     dict(voice="en-GB-MaisieNeural",  rate="+8%",  pitch="+4Hz", tape=0.94),
     "grandma": dict(voice="en-US-AriaNeural",    rate="-6%",  pitch="-16Hz"),
 }
 
@@ -39,7 +41,10 @@ async def gen(key, who, text):
                 f.write(chunk["data"])
             elif chunk["type"] == "WordBoundary":
                 words.append(dict(t=chunk["offset"] / 1e7, d=chunk["duration"] / 1e7, w=chunk["text"]))
-    subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", mp3, "-ar", "48000", "-ac", "1", wav], check=True)
+    tape = v.get("tape", 1.0)
+    af = ["-af", "aresample=48000,asetrate=%d,aresample=48000" % int(round(48000 * tape))] if tape != 1.0 else []
+    subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", mp3, "-ar", "48000", "-ac", "1", *af, wav], check=True)
+    words = [dict(t=w["t"] / tape, d=w["d"] / tape, w=w["w"]) for w in words]
     return key, dict(who=who, text=text, words=words)
 
 

@@ -24,13 +24,13 @@ import re
 import sys
 import time
 import wave
+from config import API_KEY
 from google import genai
 from google.genai import types
 
 # ---------------------------------------------------------------------------
 # Quick settings (edit these directly)
 # ---------------------------------------------------------------------------
-API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE"
 
 # Options: "gemini-3.8-flash-tts" (studio quality),
 #          "gemini-3.8-flash-lite-tts" (faster/cheaper),
